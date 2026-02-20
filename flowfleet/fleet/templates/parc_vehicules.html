@@ -1,0 +1,420 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Parc véhicules{% endblock %}
+{% block content %}
+<link href="https://fonts.googleapis.com/css?family=Montserrat:700,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+/* Reprise du style dashboard */
+:root {
+    --main-bg: #f5f6fa;
+    --sidebar-bg: #232946;
+    --accent: #ff3c6f;
+    --accent2: #ff7c6f;
+    --card-bg: rgba(255,255,255,0.75);
+    --glass-blur: blur(8px);
+    --text-main: #232946;
+    --text-light: #888;
+    --shadow: 0 2px 24px #ff3c6f22;
+    --transition: 0.35s cubic-bezier(.68,-0.55,.27,1.55);
+}
+body.theme-dark {
+    --main-bg: #181818;
+    --sidebar-bg: #232946;
+    --accent: #ff3c6f;
+    --accent2: #ff7c6f;
+    --card-bg: rgba(35,41,70,0.85);
+    --glass-blur: blur(8px);
+    --text-main: #fff;
+    --text-light: #bbb;
+    --shadow: 0 2px 24px #0008;
+}
+body.theme-blue {
+    --accent: #3c8cff;
+    --accent2: #3ccfff;
+}
+body.theme-green {
+    --accent: #27ae60;
+    --accent2: #2ecc71;
+}
+body.theme-orange {
+    --accent: #ff9800;
+    --accent2: #ffc107;
+}
+body.theme-red {
+    --accent: #ff2d2d;
+    --accent2: #ff6f6f;
+}
+.sidebar {
+    width: 220px;
+    background: var(--sidebar-bg);
+    color: #fff;
+    min-height: 100vh;
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 2rem 1rem 1rem 1rem;
+    box-shadow: 2px 0 12px #0001;
+    z-index: 10;
+    transition: background var(--transition);
+}
+.sidebar .logo {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 2rem;
+    letter-spacing: 1px;
+    transition: color var(--transition);
+    filter: drop-shadow(0 2px 8px var(--accent2));
+}
+.sidebar nav a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: #fff;
+    text-decoration: none;
+    padding: 0.7rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+    transition: background var(--transition), color var(--transition), transform 0.18s;
+    font-weight: 500;
+    position: relative;
+    overflow: hidden;
+    will-change: transform;
+}
+.sidebar nav a .fa {
+    transition: transform 0.25s cubic-bezier(.68,-0.55,.27,1.55);
+}
+.sidebar nav a.active, .sidebar nav a:hover {
+    background: linear-gradient(90deg, var(--accent2) 0%, var(--accent) 100%);
+    color: #fff;
+    transform: scale(1.07);
+    box-shadow: 0 4px 16px var(--accent2)33;
+}
+.sidebar nav a.active .fa, .sidebar nav a:hover .fa {
+    transform: scale(1.25) rotate(-8deg);
+    filter: drop-shadow(0 2px 8px var(--accent));
+}
+.main-content {
+    margin-left: 240px;
+    padding: 2.5rem 2rem;
+    transition: background var(--transition), color var(--transition);
+}
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1.2rem;
+    margin-bottom: 2rem;
+    animation: fadeInDown 1s;
+}
+.profile-pic {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--accent);
+    box-shadow: 0 2px 8px var(--accent2)33;
+    background: #fff;
+    transition: border var(--transition);
+}
+.profile-name {
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 1.08rem;
+    letter-spacing: 0.5px;
+    transition: color var(--transition);
+}
+.logout-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #fff;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%);
+    border: none;
+    border-radius: 8px;
+    padding: 0.6rem 1.1rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--transition), color var(--transition), transform 0.18s;
+    box-shadow: 0 2px 8px var(--accent2)22;
+}
+.logout-btn:hover {
+    background: linear-gradient(90deg, var(--accent2) 0%, var(--accent) 100%);
+    color: #fff;
+    transform: scale(1.04);
+}
+.theme-palette-btn {
+    font-size: 1.7rem;
+    cursor: pointer;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--accent);
+    transition: color 0.2s, transform 0.2s;
+    position: relative;
+}
+.theme-palette-btn:hover {
+    color: var(--accent2);
+    transform: scale(1.15);
+}
+.theme-palette-bar {
+    display: none;
+    position: absolute;
+    top: 48px;
+    right: 0;
+    background: var(--card-bg);
+    border-radius: 16px;
+    box-shadow: 0 2px 16px #0002;
+    padding: 0.7rem 1rem;
+    z-index: 100;
+    flex-direction: row;
+    gap: 0.7rem;
+    animation: fadeInUp 0.4s;
+    backdrop-filter: var(--glass-blur);
+}
+.theme-palette-bar.active {
+    display: flex;
+}
+.theme-dot {
+    font-size: 1.7rem;
+    cursor: pointer;
+    transition: transform 0.2s;
+    filter: drop-shadow(0 2px 8px #0002);
+}
+.theme-dot.selected, .theme-dot:hover {
+    transform: scale(1.25);
+    filter: drop-shadow(0 2px 8px var(--accent));
+}
+/* Grille véhicules */
+.vehicles-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+.vehicles-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+.add-btn {
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 0.7rem 1.3rem;
+    font-size: 1.08rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 8px var(--accent2)22;
+    transition: background 0.18s, transform 0.18s, box-shadow 0.18s;
+}
+.add-btn:hover {
+    background: linear-gradient(90deg, var(--accent2) 0%, var(--accent) 100%);
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 6px 16px var(--accent2)44;
+}
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 2rem;
+    justify-items: start; /* Ajoute ceci pour aligner à gauche si une seule carte */
+}
+.vehicle-card {
+    background: var(--card-bg);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    border: 2px solid var(--accent2)33;
+    padding: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: box-shadow 0.2s, border 0.2s, transform 0.2s;
+    backdrop-filter: var(--glass-blur);
+    position: relative;
+}
+.vehicle-card:hover {
+    box-shadow: 0 0 48px 16px var(--accent2)aa, 0 2px 24px #000a;
+    border-color: var(--accent);
+    transform: scale(1.03);
+}
+.vehicle-image {
+    width: 220px;
+    height: 110px;
+    object-fit: contain;
+    border-radius: 12px;
+    background: #f5f6fa;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 8px #0004;
+}
+.vehicle-title {
+    color: var(--text-main);
+    font-size: 1.18rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+    text-align: center;
+}
+.vehicle-info {
+    color: var(--text-light);
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+    text-align: center;
+}
+.vehicle-details {
+    display: flex;
+    justify-content: center;
+    gap: 1.2rem;
+    margin-bottom: 0.7rem;
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 1.05rem;
+}
+.vehicle-state {
+    color: #2ecc71;
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 0.7rem;
+}
+.vehicle-actions {
+    display: flex;
+    gap: 0.7rem;
+    margin-top: 0.5rem;
+}
+.action-link {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+    background: rgba(255,60,111,0.08);
+    border-radius: 8px;
+    padding: 0.4rem 1rem;
+    transition: color 0.18s, background 0.18s;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.action-link:hover {
+    color: #fff;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%);
+}
+@media (max-width: 900px) {
+    .main-content { margin-left: 0; padding: 1rem; }
+    .sidebar { display: none; }
+    .vehicles-header { flex-direction: column; align-items: flex-start; gap: 0.7rem;}
+    .grid-container { grid-template-columns: 1fr;}
+    .topbar { justify-content: center; }
+}
+</style>
+
+<div class="sidebar">
+    <div class="logo">Flotte Auto</div>
+    <nav>
+        <div class="nav-section">
+            <span class="nav-title">Principal</span>
+            <a href="{% url 'dashboard' %}"><i class="fa fa-chart-line"></i> Tableau de bord</a>
+            <a href="{% url 'parc_vehicules' %}" class="active"><i class="fa fa-car"></i> Parc véhicules</a>
+        </div>
+        <div class="nav-section">
+            <span class="nav-title">Gestion</span>
+            <a href="{% url 'reparations' %}"><i class="fa fa-wrench"></i> Réparations</a>
+            <a href="{% url 'maintenance' %}"><i class="fa fa-tools"></i> Maintenance</a>
+            <a href="{% url 'carburant' %}"><i class="fa fa-gas-pump"></i> Carburant</a>
+            <a href="{% url 'conducteurs' %}"><i class="fa fa-user-tie"></i> Conducteurs</a>
+            <a href="{% url 'documents' %}"><i class="fa fa-file-alt"></i> Documents</a>
+            <a href="{% url 'contraventions' %}"><i class="fa fa-ticket-alt"></i> Contraventions</a>
+        </div>
+        <div class="nav-section">
+            <span class="nav-title">Administration</span>
+            <a href="{% url 'imports' %}"><i class="fa fa-exchange-alt"></i> Imports</a>
+            <a href="{% url 'ventes' %}"><i class="fa fa-shopping-cart"></i> Ventes</a>
+            <a href="{% url 'locations' %}"><i class="fa fa-key"></i> Locations</a>
+            <a href="{% url 'chiffre_affaires' %}"><i class="fa fa-file-invoice-dollar"></i> Chiffre d'affaires</a>
+        </div>
+        <div class="nav-section">
+            <span class="nav-title">Système</span>
+            <a href="{% url 'parametrage' %}"><i class="fa fa-cogs"></i> Paramétrage</a>
+        </div>
+        <div class="nav-section">
+            <a href="{% url 'ajouter_vehicule' %}" class="nav-add"><i class="fa fa-plus-circle"></i> Ajouter un véhicule</a>
+        </div>
+    </nav>
+</div>
+
+<div class="main-content">
+    <div class="topbar" style="position:relative;">
+        <span class="profile-name">{{ user.get_full_name|default:user.username }}</span>
+        <img class="profile-pic" src="{% if user.profile.avatar %}{{ user.profile.avatar.url }}{% else %}{% static 'images/default_avatar.png' %}{% endif %}" alt="Profil">
+        <form method="post" action="{% url 'logout' %}" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn"><i class="fa fa-sign-out-alt"></i> Déconnexion</button>
+        </form>
+        <button class="theme-palette-btn" id="themePaletteBtn" title="Changer de thème">🎨</button>
+        <div class="theme-palette-bar" id="themePaletteBar">
+            <span class="theme-dot" data-theme="default" title="Rose">🌸</span>
+            <span class="theme-dot" data-theme="dark" title="Sombre">🌑</span>
+            <span class="theme-dot" data-theme="blue" title="Bleu">🔵</span>
+            <span class="theme-dot" data-theme="green" title="Vert">🟢</span>
+            <span class="theme-dot" data-theme="orange" title="Orange">🟠</span>
+            <span class="theme-dot" data-theme="red" title="Rouge">🔴</span>
+        </div>
+    </div>
+    <div class="vehicles-header">
+        <h1>Parc véhicules</h1>
+        <a href="{% url 'ajouter_vehicule' %}" class="add-btn"><i class="fa fa-plus-circle"></i> Ajouter un véhicule</a>
+    </div>
+    <div class="grid-container">
+        {% for vehicule in vehicules %}
+        <div class="vehicle-card">
+            <img class="vehicle-image" src="{% if vehicule.image %}{{ vehicule.image.url }}{% else %}{% static 'images/default_car.png' %}{% endif %}" alt="{{ vehicule.nom }}">
+            <div class="vehicle-title">{{ vehicule.nom }}</div>
+            <div class="vehicle-info">{{ vehicule.marque }} {{ vehicule.modele }} - {{ vehicule.annee }}</div>
+            <div class="vehicle-details">
+                <span>Prix: {{ vehicule.prix|default:"N/A" }} €</span>
+                <span>Châssis: {{ vehicule.numero_chassis|default:"-" }}</span>
+            </div>
+            <div class="vehicle-state">{{ vehicule.etat }}</div>
+            <div class="vehicle-actions">
+                <a href="{% url 'vehicule_detail' vehicule.id %}" class="action-link"><i class="fa fa-eye"></i> Voir</a>
+                <a href="{% url 'vehicule_edit' vehicule.id %}" class="action-link"><i class="fa fa-edit"></i> Modifier</a>
+            </div>
+        </div>
+        {% empty %}
+        <div style="color:#bbb;text-align:center;width:100%;">Aucun véhicule dans le parc.</div>
+        {% endfor %}
+    </div>
+</div>
+<script>
+    // Palette logic
+    const themePaletteBtn = document.getElementById('themePaletteBtn');
+    const themePaletteBar = document.getElementById('themePaletteBar');
+    const body = document.body;
+    function setTheme(theme) {
+        body.className = '';
+        if(theme !== 'default') body.classList.add('theme-' + theme);
+        localStorage.setItem('dashboard-theme', theme);
+        document.querySelectorAll('.theme-dot').forEach(dot => {
+            dot.classList.toggle('selected', dot.dataset.theme === theme);
+        });
+    }
+    (function() {
+        const saved = localStorage.getItem('dashboard-theme') || 'default';
+        setTheme(saved);
+    })();
+    themePaletteBtn.addEventListener('click', function() {
+        themePaletteBar.classList.toggle('active');
+    });
+    themePaletteBar.addEventListener('click', function(e) {
+        if(e.target.classList.contains('theme-dot')) {
+            setTheme(e.target.dataset.theme);
+            themePaletteBar.classList.remove('active');
+        }
+    });
+    document.addEventListener('click', function(e) {
+        if (!themePaletteBar.contains(e.target) && e.target !== themePaletteBtn) {
+            themePaletteBar.classList.remove('active');
+        }
+    });
+</script>
+{% endblock %}

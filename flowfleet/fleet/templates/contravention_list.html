@@ -1,0 +1,958 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Contraventions{% endblock %}
+{% block content %}
+<link href="https://fonts.googleapis.com/css?family=Montserrat:700,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+    --main-bg: #f5f6fa;
+    --sidebar-bg: #232946;
+    --accent: #ff3c6f;
+    --accent2: #ff7c6f;
+    --card-bg: rgba(255,255,255,0.75);
+    --glass-blur: blur(8px);
+    --text-main: #232946;
+    --text-light: #888;
+    --shadow: 0 2px 24px #ff3c6f22;
+    --transition: 0.35s cubic-bezier(.68,-0.55,.27,1.55);
+}
+body.theme-dark {
+    --main-bg: #181818;
+    --sidebar-bg: #232946;
+    --accent: #ff3c6f;
+    --accent2: #ff7c6f;
+    --card-bg: rgba(35,41,70,0.85);
+    --glass-blur: blur(8px);
+    --text-main: #fff;
+    --text-light: #bbb;
+    --shadow: 0 2px 24px #0008;
+}
+body.theme-blue { --accent: #3c8cff; --accent2: #3ccfff; }
+body.theme-green { --accent: #27ae60; --accent2: #2ecc71; }
+body.theme-orange { --accent: #ff9800; --accent2: #ffc107; }
+body.theme-red { --accent: #ff2d2d; --accent2: #ff6f6f; }
+
+.sidebar {
+    width: 220px;
+    background: var(--sidebar-bg);
+    color: #fff;
+    min-height: 100vh;
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 2rem 1rem 1rem 1rem;
+    box-shadow: 2px 0 12px #0001;
+    z-index: 10;
+    transition: background var(--transition);
+}
+.sidebar .logo {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 2rem;
+    letter-spacing: 1px;
+    filter: drop-shadow(0 2px 8px var(--accent2));
+}
+.sidebar nav a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: #fff;
+    text-decoration: none;
+    padding: 0.7rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+    transition: background var(--transition), color var(--transition), transform 0.18s;
+    font-weight: 500;
+    position: relative;
+    overflow: hidden;
+    will-change: transform;
+}
+.sidebar nav a.active, .sidebar nav a:hover {
+    background: linear-gradient(90deg, var(--accent2) 0%, var(--accent) 100%);
+    color: #fff;
+    transform: scale(1.07);
+    box-shadow: 0 4px 16px var(--accent2)33;
+}
+.sidebar nav a.active .fa, .sidebar nav a:hover .fa {
+    transform: scale(1.25) rotate(-8deg);
+    filter: drop-shadow(0 2px 8px var(--accent));
+}
+.main-content {
+    margin-left: 240px;
+    padding: 2.5rem 2rem;
+    transition: background var(--transition), color var(--transition);
+}
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1.2rem;
+    margin-bottom: 2rem;
+    animation: fadeInDown 1s;
+}
+.profile-pic {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--accent);
+    box-shadow: 0 2px 8px var(--accent2)33;
+    background: #fff;
+}
+.profile-name {
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 1.08rem;
+    letter-spacing: 0.5px;
+}
+.logout-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #fff;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%);
+    border: none;
+    border-radius: 8px;
+    padding: 0.6rem 1.1rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--transition), transform 0.18s;
+    box-shadow: 0 2px 8px var(--accent2)22;
+}
+.logout-btn:hover {
+    background: linear-gradient(90deg, var(--accent2) 0%, var(--accent) 100%);
+    transform: scale(1.04);
+}
+.theme-palette-btn {
+    font-size: 1.7rem;
+    cursor: pointer;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--accent);
+    transition: color 0.2s, transform 0.2s;
+}
+.theme-palette-btn:hover { color: var(--accent2); transform: scale(1.15); }
+.theme-palette-bar {
+    display: none;
+    position: absolute;
+    top: 48px; right: 0;
+    background: var(--card-bg);
+    border-radius: 16px;
+    box-shadow: 0 2px 16px #0002;
+    padding: 0.7rem 1rem;
+    z-index: 100;
+    flex-direction: row;
+    gap: 0.7rem;
+    animation: fadeInUp 0.4s;
+    backdrop-filter: var(--glass-blur);
+}
+.theme-palette-bar.active { display: flex; }
+.theme-dot {
+    font-size: 1.7rem;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+.theme-dot.selected, .theme-dot:hover {
+    transform: scale(1.25);
+    filter: drop-shadow(0 2px 8px var(--accent));
+}
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    animation: fadeInDown 1s;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+.dashboard-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-main);
+    letter-spacing: 1px;
+    filter: drop-shadow(0 2px 8px var(--accent2)22);
+}
+.btn-add {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 1.5rem;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%);
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.97rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 4px 16px var(--accent)33;
+    transition: background var(--transition), transform 0.18s, box-shadow 0.2s;
+    letter-spacing: 0.3px;
+}
+.btn-add:hover {
+    background: linear-gradient(90deg, var(--accent2) 0%, var(--accent) 100%);
+    transform: scale(1.05) translateY(-2px);
+    box-shadow: 0 8px 24px var(--accent)44;
+}
+
+/* ===== STATS ===== */
+.stats-cards {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+.stats-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 1.4rem 1.8rem;
+    min-width: 150px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: var(--glass-blur);
+    animation: cardPop 0.9s cubic-bezier(.68,-0.55,.27,1.55) forwards;
+    opacity: 0;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.stats-card:nth-child(1) { animation-delay: 0.1s; }
+.stats-card:nth-child(2) { animation-delay: 0.22s; }
+.stats-card:nth-child(3) { animation-delay: 0.34s; }
+.stats-card:nth-child(4) { animation-delay: 0.46s; }
+.stats-card::after {
+    content: "";
+    position: absolute;
+    right: -30px; top: -30px;
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, var(--accent)33, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: pulse 2.5s infinite alternate;
+}
+.stats-card .label { color: var(--text-light); font-size: 0.9rem; font-weight: 500; }
+.stats-card .value { font-size: 1.9rem; font-weight: 700; color: var(--accent); transition: color var(--transition); }
+.stats-card .sub { font-size: 0.85rem; color: var(--text-light); }
+.stats-card:hover {
+    transform: translateY(-5px) scale(1.03);
+    box-shadow: 0 12px 32px var(--accent2)44;
+}
+.stats-card.danger .value { color: #e74c3c; }
+.stats-card.warning .value { color: #e67e22; }
+.stats-card.success .value { color: #27ae60; }
+
+/* ===== FILTERS ===== */
+.filters-bar {
+    background: var(--card-bg);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 1.8rem;
+    backdrop-filter: var(--glass-blur);
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    animation: fadeInUp 0.7s;
+}
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    flex: 1;
+    min-width: 140px;
+}
+.filter-group label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-light);
+    letter-spacing: 0.3px;
+}
+.filter-input {
+    padding: 0.6rem 0.9rem;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 8px;
+    background: var(--main-bg);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.92rem;
+    color: var(--text-main);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.filter-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent)18;
+}
+.filter-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.62rem 1.2rem;
+    border-radius: 8px;
+    border: none;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%);
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.18s, background var(--transition);
+    align-self: flex-end;
+}
+.filter-btn:hover { transform: scale(1.04); background: linear-gradient(90deg, var(--accent2) 0%, var(--accent) 100%); }
+.filter-reset {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.62rem 1rem;
+    border-radius: 8px;
+    border: 1.5px solid #ddd;
+    background: transparent;
+    color: var(--text-light);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    align-self: flex-end;
+    text-decoration: none;
+}
+.filter-reset:hover { background: var(--main-bg); color: var(--text-main); }
+
+/* ===== TABLE ===== */
+.widget {
+    background: var(--card-bg);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 1.5rem;
+    backdrop-filter: var(--glass-blur);
+    animation: fadeInUp 0.9s;
+    overflow: hidden;
+}
+.widget-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.2rem;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+}
+.widget-header h3 {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.result-count {
+    font-size: 0.88rem;
+    color: var(--text-light);
+    font-weight: 500;
+}
+.table-wrapper {
+    overflow-x: auto;
+}
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.table th {
+    padding: 0.85rem 1rem;
+    text-align: left;
+    color: var(--text-light);
+    font-size: 0.85rem;
+    font-weight: 700;
+    background: var(--main-bg);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+.table th .sort-icon { margin-left: 0.3rem; opacity: 0.4; font-size: 0.75rem; cursor: pointer; }
+.table th .sort-icon.active { opacity: 1; color: var(--accent); }
+.table td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid #eee;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    vertical-align: middle;
+    transition: background 0.15s;
+}
+.table tr:last-child td { border-bottom: none; }
+.table tr:hover td { background: var(--accent)08; }
+
+/* Badges */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+.badge-impayee { background: #e74c3c18; color: #e74c3c; border: 1px solid #e74c3c33; }
+.badge-payee   { background: #27ae6018; color: #27ae60; border: 1px solid #27ae6033; }
+.badge-contestee { background: #3c8cff18; color: #3c8cff; border: 1px solid #3c8cff33; }
+.badge-en_attente { background: #e67e2218; color: #e67e22; border: 1px solid #e67e2233; }
+
+/* Gravité */
+.gravite {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+.gravite-high { color: #e74c3c; }
+.gravite-med  { color: #e67e22; }
+.gravite-low  { color: #27ae60; }
+
+/* Actions */
+.actions-cell {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+.btn-action {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: transform 0.18s, background 0.18s;
+    text-decoration: none;
+}
+.btn-action:hover { transform: scale(1.15); }
+.btn-view  { background: var(--accent)15; color: var(--accent); }
+.btn-edit  { background: #3c8cff18; color: #3c8cff; }
+.btn-delete { background: #e74c3c18; color: #e74c3c; }
+.btn-pay   { background: #27ae6018; color: #27ae60; }
+
+/* Montant */
+.montant-cell { font-weight: 700; color: var(--text-main); }
+.montant-cell.high { color: #e74c3c; }
+
+/* Empty state */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-light);
+}
+.empty-state .empty-icon {
+    font-size: 3.5rem;
+    color: var(--accent);
+    opacity: 0.3;
+    margin-bottom: 1rem;
+    display: block;
+}
+.empty-state p { font-size: 1rem; margin: 0; }
+
+/* Pagination */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+}
+.page-btn {
+    min-width: 36px; height: 36px;
+    border-radius: 8px;
+    border: 1.5px solid #e0e0e0;
+    background: transparent;
+    color: var(--text-main);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    padding: 0 0.6rem;
+}
+.page-btn.active, .page-btn:hover {
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%);
+    color: #fff;
+    border-color: transparent;
+}
+.page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Breadcrumb */
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-light);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+    animation: fadeInDown 0.8s;
+}
+.breadcrumb a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.breadcrumb a:hover { color: var(--accent2); }
+.breadcrumb .sep { opacity: 0.5; }
+
+/* Alerts */
+.alert {
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    font-size: 0.96rem;
+    font-weight: 500;
+    animation: fadeInDown 0.5s;
+}
+.alert-success { background: #27ae6018; border: 1.5px solid #27ae6044; color: #1a7a42; }
+.alert-error { background: var(--accent)10; border: 1.5px solid var(--accent)44; color: var(--accent); }
+
+/* Modal */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #00000055;
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+    background: var(--card-bg);
+    backdrop-filter: var(--glass-blur);
+    border-radius: 20px;
+    box-shadow: 0 8px 40px #0003;
+    padding: 2rem 2.5rem;
+    max-width: 480px;
+    width: 92%;
+    animation: cardPop 0.4s cubic-bezier(.68,-0.55,.27,1.55);
+}
+.modal h3 {
+    color: var(--accent);
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.modal p { color: var(--text-main); font-size: 0.97rem; margin-bottom: 1.5rem; }
+.modal-actions { display: flex; gap: 1rem; justify-content: flex-end; }
+.btn-modal-cancel {
+    padding: 0.65rem 1.4rem;
+    border-radius: 8px;
+    border: 1.5px solid #ddd;
+    background: transparent;
+    color: var(--text-light);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.btn-modal-cancel:hover { background: var(--main-bg); }
+.btn-modal-confirm {
+    padding: 0.65rem 1.4rem;
+    border-radius: 8px;
+    border: none;
+    background: linear-gradient(90deg, #e74c3c 0%, var(--accent) 100%);
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px #e74c3c33;
+    transition: transform 0.18s;
+}
+.btn-modal-confirm:hover { transform: scale(1.04); }
+
+@keyframes cardPop {
+    0% { opacity: 0; transform: scale(0.8) translateY(40px); }
+    80% { opacity: 1; transform: scale(1.05) translateY(-8px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse { 0% { opacity: 0.7; transform: scale(1); } 100% { opacity: 1; transform: scale(1.15); } }
+
+@media (max-width: 900px) {
+    .main-content { margin-left: 0; padding: 1rem; }
+    .sidebar { display: none; }
+    .stats-cards { flex-direction: column; gap: 1rem; }
+    .filters-bar { flex-direction: column; }
+}
+</style>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="logo">Flotte Auto</div>
+    <nav>
+        <div class="nav-section">
+            <span class="nav-title">Principal</span>
+            <a href="{% url 'dashboard' %}"><i class="fa fa-chart-line"></i> Tableau de bord</a>
+            <a href="{% url 'parc_vehicules' %}"><i class="fa fa-car"></i> Parc véhicules</a>
+        </div>
+        <div class="nav-section">
+            <span class="nav-title">Gestion</span>
+            <a href="{% url 'reparations' %}"><i class="fa fa-wrench"></i> Réparations</a>
+            <a href="{% url 'maintenance' %}"><i class="fa fa-tools"></i> Maintenance</a>
+            <a href="{% url 'carburant' %}"><i class="fa fa-gas-pump"></i> Carburant</a>
+            <a href="{% url 'conducteurs' %}"><i class="fa fa-user-tie"></i> Conducteurs</a>
+            <a href="{% url 'documents' %}"><i class="fa fa-file-alt"></i> Documents</a>
+            <a href="{% url 'contraventions' %}" class="active"><i class="fa fa-ticket-alt"></i> Contraventions</a>
+        </div>
+        <div class="nav-section">
+            <span class="nav-title">Administration</span>
+            <a href="{% url 'imports' %}"><i class="fa fa-exchange-alt"></i> Imports</a>
+            <a href="{% url 'ventes' %}"><i class="fa fa-shopping-cart"></i> Ventes</a>
+            <a href="{% url 'locations' %}"><i class="fa fa-key"></i> Locations</a>
+            <a href="{% url 'chiffre_affaires' %}"><i class="fa fa-file-invoice-dollar"></i> Chiffre d'affaires</a>
+        </div>
+        <div class="nav-section">
+            <span class="nav-title">Système</span>
+            <a href="{% url 'parametrage' %}"><i class="fa fa-cogs"></i> Paramétrage</a>
+        </div>
+        <div class="nav-section">
+            <a href="{% url 'ajouter_vehicule' %}" class="nav-add"><i class="fa fa-plus-circle"></i> Ajouter un véhicule</a>
+        </div>
+    </nav>
+</div>
+
+<!-- MAIN -->
+<div class="main-content">
+
+    <!-- Topbar -->
+    <div class="topbar" style="position:relative;">
+        <span class="profile-name">{{ user.get_full_name|default:user.username }}</span>
+        <img class="profile-pic"
+             src="{% if user.profile.avatar %}{{ user.profile.avatar.url }}{% else %}{% static 'images/default_avatar.png' %}{% endif %}"
+             alt="Profil">
+        <form method="post" action="{% url 'logout' %}" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn"><i class="fa fa-sign-out-alt"></i> Déconnexion</button>
+        </form>
+        <button class="theme-palette-btn" id="themePaletteBtn" title="Changer de thème">🎨</button>
+        <div class="theme-palette-bar" id="themePaletteBar">
+            <span class="theme-dot" data-theme="default" title="Rose">🌸</span>
+            <span class="theme-dot" data-theme="dark" title="Sombre">🌑</span>
+            <span class="theme-dot" data-theme="blue" title="Bleu">🔵</span>
+            <span class="theme-dot" data-theme="green" title="Vert">🟢</span>
+            <span class="theme-dot" data-theme="orange" title="Orange">🟠</span>
+            <span class="theme-dot" data-theme="red" title="Rouge">🔴</span>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="dashboard-header">
+        <h1><i class="fa fa-ticket-alt" style="color:var(--accent); margin-right:0.5rem;"></i>Contraventions</h1>
+        <a href="{% url 'contravention_form' %}" class="btn-add">
+            <i class="fa fa-plus"></i> Nouvelle contravention
+        </a>
+    </div>
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <a href="{% url 'dashboard' %}"><i class="fa fa-home"></i> Accueil</a>
+        <span class="sep">/</span>
+        <span>Contraventions</span>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert {% if message.tags == 'success' %}alert-success{% else %}alert-error{% endif %}">
+            <i class="fa {% if message.tags == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %}"></i>
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Stats cards -->
+    <div class="stats-cards">
+        <div class="stats-card danger">
+            <span class="label">Impayées</span>
+            <span class="value">{{ nb_impayees|default:"0" }}</span>
+            <span class="sub">à régler</span>
+        </div>
+        <div class="stats-card warning">
+            <span class="label">En attente</span>
+            <span class="value">{{ nb_en_attente|default:"0" }}</span>
+            <span class="sub">en cours de traitement</span>
+        </div>
+        <div class="stats-card">
+            <span class="label">Contestées</span>
+            <span class="value">{{ nb_contestees|default:"0" }}</span>
+            <span class="sub">en contestation</span>
+        </div>
+        <div class="stats-card success">
+            <span class="label">Payées</span>
+            <span class="value">{{ nb_payees|default:"0" }}</span>
+            <span class="sub">soldées</span>
+        </div>
+        <div class="stats-card">
+            <span class="label">Total amendes</span>
+            <span class="value">{{ total_amendes|default:"0" }} €</span>
+            <span class="sub">cumulé</span>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <form method="get" action="">
+        <div class="filters-bar">
+            <div class="filter-group">
+                <label for="f_vehicule">Véhicule</label>
+                <select name="vehicule" id="f_vehicule" class="filter-input">
+                    <option value="">Tous les véhicules</option>
+                    {% for v in vehicules_list %}
+                        <option value="{{ v.id }}" {% if request.GET.vehicule == v.id|stringformat:"s" %}selected{% endif %}>
+                            {{ v.immatriculation }} — {{ v.marque }} {{ v.modele }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="f_statut">Statut</label>
+                <select name="statut" id="f_statut" class="filter-input">
+                    <option value="">Tous les statuts</option>
+                    <option value="impayee"   {% if request.GET.statut == 'impayee' %}selected{% endif %}>Impayée</option>
+                    <option value="payee"     {% if request.GET.statut == 'payee' %}selected{% endif %}>Payée</option>
+                    <option value="contestee" {% if request.GET.statut == 'contestee' %}selected{% endif %}>Contestée</option>
+                    <option value="en_attente"{% if request.GET.statut == 'en_attente' %}selected{% endif %}>En attente</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="f_conducteur">Conducteur</label>
+                <select name="conducteur" id="f_conducteur" class="filter-input">
+                    <option value="">Tous les conducteurs</option>
+                    {% for c in conducteurs_list %}
+                        <option value="{{ c.id }}" {% if request.GET.conducteur == c.id|stringformat:"s" %}selected{% endif %}>
+                            {{ c.nom }} {{ c.prenom }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="f_date_debut">Du</label>
+                <input type="date" name="date_debut" id="f_date_debut" class="filter-input"
+                       value="{{ request.GET.date_debut }}">
+            </div>
+            <div class="filter-group">
+                <label for="f_date_fin">Au</label>
+                <input type="date" name="date_fin" id="f_date_fin" class="filter-input"
+                       value="{{ request.GET.date_fin }}">
+            </div>
+            <div class="filter-group">
+                <label for="f_search">Recherche</label>
+                <input type="text" name="search" id="f_search" class="filter-input"
+                       placeholder="Référence, lieu..." value="{{ request.GET.search }}">
+            </div>
+            <button type="submit" class="filter-btn"><i class="fa fa-filter"></i> Filtrer</button>
+            <a href="{% url 'contraventions' %}" class="filter-reset"><i class="fa fa-times"></i> Réinitialiser</a>
+        </div>
+    </form>
+
+    <!-- Table -->
+    <div class="widget">
+        <div class="widget-header">
+            <h3><i class="fa fa-list"></i> Liste des contraventions</h3>
+            <span class="result-count">{{ contraventions.paginator.count|default:"0" }} contravention(s) trouvée(s)</span>
+        </div>
+        <div class="table-wrapper">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Réf. <span class="sort-icon active"><i class="fa fa-sort"></i></span></th>
+                        <th>Date <span class="sort-icon"><i class="fa fa-sort"></i></span></th>
+                        <th>Véhicule</th>
+                        <th>Conducteur</th>
+                        <th>Infraction</th>
+                        <th>Lieu</th>
+                        <th>Montant <span class="sort-icon"><i class="fa fa-sort"></i></span></th>
+                        <th>Gravité</th>
+                        <th>Statut</th>
+                        <th>Échéance</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in contraventions %}
+                    <tr>
+                        <td><strong>#{{ c.reference|default:c.pk }}</strong></td>
+                        <td>{{ c.date_infraction|date:"d/m/Y" }}</td>
+                        <td>
+                            {% if c.vehicule %}
+                                <span style="font-weight:600;">{{ c.vehicule.immatriculation }}</span><br>
+                                <span style="font-size:0.82rem; color:var(--text-light);">{{ c.vehicule.marque }} {{ c.vehicule.modele }}</span>
+                            {% else %}—{% endif %}
+                        </td>
+                        <td>
+                            {% if c.conducteur %}
+                                {{ c.conducteur.nom }} {{ c.conducteur.prenom }}
+                            {% else %}<span style="color:var(--text-light);">Non assigné</span>{% endif %}
+                        </td>
+                        <td>{{ c.type_infraction|default:"—" }}</td>
+                        <td style="font-size:0.9rem;">{{ c.lieu|default:"—" }}</td>
+                        <td class="montant-cell {% if c.montant >= 150 %}high{% endif %}">
+                            {{ c.montant|floatformat:2 }} €
+                        </td>
+                        <td>
+                            {% if c.gravite == 'haute' %}
+                                <span class="gravite gravite-high"><i class="fa fa-circle-exclamation"></i> Haute</span>
+                            {% elif c.gravite == 'moyenne' %}
+                                <span class="gravite gravite-med"><i class="fa fa-triangle-exclamation"></i> Moyenne</span>
+                            {% else %}
+                                <span class="gravite gravite-low"><i class="fa fa-circle-check"></i> Faible</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if c.statut == 'impayee' %}
+                                <span class="badge badge-impayee"><i class="fa fa-clock"></i> Impayée</span>
+                            {% elif c.statut == 'payee' %}
+                                <span class="badge badge-payee"><i class="fa fa-check"></i> Payée</span>
+                            {% elif c.statut == 'contestee' %}
+                                <span class="badge badge-contestee"><i class="fa fa-gavel"></i> Contestée</span>
+                            {% else %}
+                                <span class="badge badge-en_attente"><i class="fa fa-hourglass-half"></i> En attente</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if c.date_echeance %}
+                                <span style="{% if c.statut == 'impayee' %}color:#e74c3c; font-weight:600;{% endif %}">
+                                    {{ c.date_echeance|date:"d/m/Y" }}
+                                </span>
+                            {% else %}—{% endif %}
+                        </td>
+                        <td>
+                            <div class="actions-cell">
+                                <a href="{% url 'detail_contravention' c.pk %}" class="btn-action btn-view" title="Voir le détail">
+                                    <i class="fa fa-eye"></i>
+                                </a>
+                                <a href="{% url 'modifier_contravention' c.pk %}" class="btn-action btn-edit" title="Modifier">
+                                    <i class="fa fa-pen"></i>
+                                </a>
+                                {% if c.statut == 'impayee' or c.statut == 'en_attente' %}
+                                <a href="{% url 'payer_contravention' c.pk %}" class="btn-action btn-pay" title="Marquer payée">
+                                    <i class="fa fa-check-double"></i>
+                                </a>
+                                {% endif %}
+                                <button class="btn-action btn-delete" title="Supprimer"
+                                        onclick="confirmDelete({{ c.pk }}, '{{ c.reference|default:c.pk }}')">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="11">
+                            <div class="empty-state">
+                                <span class="empty-icon"><i class="fa fa-ticket-alt"></i></span>
+                                <p>Aucune contravention enregistrée.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if contraventions.has_other_pages %}
+        <div class="pagination">
+            {% if contraventions.has_previous %}
+                <a href="?page={{ contraventions.previous_page_number }}{% for k,v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v }}{% endif %}{% endfor %}" class="page-btn">
+                    <i class="fa fa-chevron-left"></i>
+                </a>
+            {% endif %}
+            {% for num in contraventions.paginator.page_range %}
+                {% if contraventions.number == num %}
+                    <span class="page-btn active">{{ num }}</span>
+                {% elif num > contraventions.number|add:'-3' and num < contraventions.number|add:'3' %}
+                    <a href="?page={{ num }}{% for k,v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v }}{% endif %}{% endfor %}" class="page-btn">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+            {% if contraventions.has_next %}
+                <a href="?page={{ contraventions.next_page_number }}{% for k,v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v }}{% endif %}{% endfor %}" class="page-btn">
+                    <i class="fa fa-chevron-right"></i>
+                </a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<!-- MODAL SUPPRESSION -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal">
+        <h3><i class="fa fa-triangle-exclamation"></i> Confirmer la suppression</h3>
+        <p id="deleteModalText">Êtes-vous sûr de vouloir supprimer cette contravention ? Cette action est irréversible.</p>
+        <div class="modal-actions">
+            <button class="btn-modal-cancel" onclick="closeDeleteModal()">Annuler</button>
+            <form method="post" id="deleteForm" style="margin:0;">
+                {% csrf_token %}
+                <input type="hidden" name="_method" value="DELETE">
+                <button type="submit" class="btn-modal-confirm"><i class="fa fa-trash"></i> Supprimer</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// ===== THEME =====
+const themePaletteBtn = document.getElementById('themePaletteBtn');
+const themePaletteBar = document.getElementById('themePaletteBar');
+function setTheme(theme) {
+    document.body.className = '';
+    if(theme !== 'default') document.body.classList.add('theme-' + theme);
+    localStorage.setItem('dashboard-theme', theme);
+    document.querySelectorAll('.theme-dot').forEach(d => d.classList.toggle('selected', d.dataset.theme === theme));
+}
+(function(){ setTheme(localStorage.getItem('dashboard-theme') || 'default'); })();
+themePaletteBtn.addEventListener('click', () => themePaletteBar.classList.toggle('active'));
+themePaletteBar.addEventListener('click', e => {
+    if(e.target.classList.contains('theme-dot')) { setTheme(e.target.dataset.theme); themePaletteBar.classList.remove('active'); }
+});
+document.addEventListener('click', e => {
+    if(!themePaletteBar.contains(e.target) && e.target !== themePaletteBtn) themePaletteBar.classList.remove('active');
+});
+
+// ===== DELETE MODAL =====
+function confirmDelete(id, ref) {
+    document.getElementById('deleteModalText').textContent =
+        `Êtes-vous sûr de vouloir supprimer la contravention #${ref} ? Cette action est irréversible.`;
+    document.getElementById('deleteForm').action = `/contraventions/${id}/supprimer/`;
+    document.getElementById('deleteModal').classList.add('active');
+}
+function closeDeleteModal() {
+    document.getElementById('deleteModal').classList.remove('active');
+}
+document.getElementById('deleteModal').addEventListener('click', function(e) {
+    if(e.target === this) closeDeleteModal();
+});
+
+// ===== STATS CARD ANIMATION =====
+window.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.stats-card').forEach(c => c.style.opacity = '1');
+});
+</script>
+{% endblock %}

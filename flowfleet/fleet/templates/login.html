@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Connexion{% endblock %}
+{% block content %}
+<link href="https://fonts.googleapis.com/css?family=Montserrat:700,400&display=swap" rel="stylesheet">
+<style>
+body {
+    min-height: 100vh;
+    margin: 0;
+    font-family: 'Montserrat', Arial, sans-serif;
+    background: #181818;
+}
+.login-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background: url("{% static 'images/image_login.jpeg' %}") center/cover no-repeat;
+    filter: blur(4px) brightness(0.7);
+    width: 100vw;
+    height: 100vh;
+    animation: bgZoom 12s ease-in-out infinite alternate;
+}
+@keyframes bgZoom {
+    0% { background-size: 100% 100%; }
+    100% { background-size: 110% 110%; }
+}
+.login-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(24,24,24,0.7);
+    z-index: -1;
+}
+.login-center {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.login-card {
+    background: rgba(30,30,30,0.92);
+    border-radius: 18px;
+    box-shadow: 0 0 32px 8px #ff3c6f55, 0 2px 24px #000a;
+    border: 2px solid #ff3c6f;
+    padding: 2.5rem 1.2rem 2rem 1.2rem;
+    width: 340px;
+    max-width: 95vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: cardPop 1s cubic-bezier(.68,-0.55,.27,1.55), neonGlow 2s infinite alternate;
+    position: relative;
+    backdrop-filter: blur(2px);
+}
+@keyframes cardPop {
+    0% { opacity: 0; transform: scale(0.8) translateY(40px);}
+    80% { opacity: 1; transform: scale(1.05) translateY(-8px);}
+    100% { opacity: 1; transform: scale(1) translateY(0);}
+}
+@keyframes neonGlow {
+    0% { box-shadow: 0 0 32px 8px #ff3c6f55, 0 2px 24px #000a; border-color: #ff3c6f; }
+    100% { box-shadow: 0 0 48px 16px #ff3c6faa, 0 2px 24px #000a; border-color: #ff7c6f; }
+}
+.login-card h1 {
+    color: #ff3c6f;
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin: 0 0 0.7rem 0;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 8px #000a;
+    animation: fadeIn 1.2s 0.2s backwards;
+}
+.login-card .welcome {
+    color: #fff;
+    font-size: 1.1rem;
+    margin-bottom: 1.2rem;
+    opacity: 0.85;
+    animation: fadeIn 1.2s 0.3s backwards;
+    text-align: center;
+}
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+.login-form {
+    width: 100%;
+    margin-top: 0.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+}
+.form-group {
+    position: relative;
+    width: 100%;
+}
+.form-group input {
+    width: 100%;
+    max-width: 100%;
+    padding: 0.8rem 1rem 0.8rem 2.5rem;
+    border-radius: 12px;
+    border: none;
+    background: #e9ecf5;
+    color: #232946;
+    font-size: 1.05rem;
+    box-sizing: border-box;
+    box-shadow: 0 2px 8px #0002;
+    outline: none;
+    transition: box-shadow 0.2s, border 0.2s;
+}
+.form-group input:focus {
+    box-shadow: 0 0 0 2px #ff3c6f88;
+    border: 1.5px solid #ff3c6f;
+    background: #fff;
+}
+.form-group .icon {
+    position: absolute;
+    left: 0.8rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #ff3c6f;
+    font-size: 1.1rem;
+    opacity: 0.85;
+    transition: color 0.2s;
+}
+.login-btns {
+    display: flex;
+    margin-top: 0.2rem;
+    margin-bottom: 0.2rem;
+    width: 100%;
+    justify-content: center;
+}
+.login-btn {
+    width: 100%;
+    padding: 0.7rem 0;
+    border-radius: 10px;
+    border: none;
+    font-size: 1.08rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: linear-gradient(90deg, #ff3c6f 0%, #ff7c6f 100%);
+    color: #fff;
+    box-shadow: 0 2px 8px #ff3c6f22;
+    transition: background 0.18s, transform 0.18s, box-shadow 0.18s;
+}
+.login-btn:hover {
+    background: linear-gradient(90deg, #ff7c6f 0%, #ff3c6f 100%);
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 6px 16px #ff3c6f44;
+}
+.or-divider {
+    display: flex;
+    align-items: center;
+    margin: 1.2rem 0 0.5rem 0;
+    color: #ff3c6f;
+    font-size: 1.1rem;
+    font-weight: 600;
+    opacity: 0.8;
+    gap: 0.7rem;
+    width: 100%;
+    justify-content: center;
+}
+.or-divider:before, .or-divider:after {
+    content: "";
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, #ff3c6f44, #ff3c6f, #ff3c6f44);
+    border-radius: 2px;
+}
+.fingerprint-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 0.2rem;
+    cursor: pointer;
+    opacity: 0.85;
+    transition: opacity 0.18s, transform 0.18s;
+}
+.fingerprint-btn:hover {
+    opacity: 1;
+    transform: scale(1.08);
+}
+.fingerprint-btn .fa-gear {
+    font-size: 2.1rem;
+    color: #ff3c6f;
+    animation: spin 2.5s linear infinite;
+}
+@keyframes spin {
+    0% { transform: rotate(0);}
+    100% { transform: rotate(360deg);}
+}
+.fingerprint-btn span {
+    color: #fff;
+    font-size: 0.98rem;
+    margin-top: 0.3rem;
+    letter-spacing: 0.5px;
+}
+.error {
+    color: #ff3c6f;
+    margin-bottom: 0.7rem;
+    font-size: 1rem;
+    text-align: center;
+    font-weight: 600;
+}
+@media (max-width: 500px) {
+    .login-card {
+        padding: 1.2rem 0.5rem;
+        width: 99vw;
+        min-width: 0;
+    }
+    .login-card h1 { font-size: 1.3rem; }
+    .form-group input { font-size: 0.95rem; }
+}
+</style>
+<div class="login-bg"></div>
+<div class="login-overlay"></div>
+<div class="login-center">
+    <div class="login-card">
+        <div class="welcome">Bienvenue sur</div>
+        <h1>FlowFleet</h1>
+        <form method="post" class="login-form">
+            {% csrf_token %}
+            <div class="form-group">
+                <input type="text" name="username" id="username" placeholder="Email address" required autocomplete="username">
+                <span class="icon"><i class="fa fa-user"></i></span>
+            </div>
+            <div class="form-group">
+                <input type="password" name="password" id="password" placeholder="Password" required autocomplete="current-password">
+                <span class="icon"><i class="fa fa-lock"></i></span>
+            </div>
+            {% if form.errors %}
+                <div class="error">
+                    Identifiants invalides.
+                </div>
+            {% endif %}
+            <div class="login-btns">
+                <button type="submit" class="login-btn">Connexion</button>
+            </div>
+        </form>
+        <div class="or-divider">Or</div>
+        <div class="fingerprint-btn">
+            <i class="fa fa-gear"></i>
+            <span>use fingerprint</span>
+        </div>
+    </div>
+</div>
+<!-- FontAwesome CDN for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+{% endblock %}

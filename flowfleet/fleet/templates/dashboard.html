@@ -1,0 +1,930 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<link href="https://fonts.googleapis.com/css?family=Montserrat:700,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+    --main-bg: #f5f6fa;
+    --sidebar-bg: #232946;
+    --accent: #ff3c6f;
+    --accent2: #ff7c6f;
+    --accent3: #ffb6c1;
+    --card-bg: rgba(255,255,255,0.75);
+    --glass-blur: blur(8px);
+    --text-main: #232946;
+    --text-light: #888;
+    --text-muted: #aaa;
+    --shadow: 0 2px 24px #ff3c6f22;
+    --shadow-hover: 0 8px 32px #ff3c6f55;
+    --transition: 0.35s cubic-bezier(.68,-0.55,.27,1.55);
+    --success: #2ecc71;
+    --success-bg: rgba(46, 204, 113, 0.15);
+    --warning: #f39c12;
+    --warning-bg: rgba(243, 156, 18, 0.15);
+    --danger: #e74c3c;
+    --danger-bg: rgba(231, 76, 60, 0.15);
+    --info: #3498db;
+    --info-bg: rgba(52, 152, 219, 0.15);
+    --chart-grid: rgba(128, 128, 128, 0.1);
+    --chart-point: #fff;
+}
+
+/* Thèmes */
+body.theme-dark {
+    --main-bg: #181818;
+    --sidebar-bg: #232946;
+    --accent: #ff3c6f;
+    --accent2: #ff7c6f;
+    --accent3: #ffb6c1;
+    --card-bg: rgba(35,41,70,0.85);
+    --glass-blur: blur(8px);
+    --text-main: #fff;
+    --text-light: #bbb;
+    --text-muted: #888;
+    --shadow: 0 2px 24px #0008;
+    --shadow-hover: 0 8px 32px #ff3c6f55;
+    --chart-grid: rgba(255, 255, 255, 0.1);
+    --chart-point: #fff;
+}
+
+body.theme-blue {
+    --accent: #3c8cff;
+    --accent2: #3ccfff;
+    --accent3: #a3d8ff;
+    --shadow: 0 2px 24px #3c8cff22;
+    --shadow-hover: 0 8px 32px #3c8cff55;
+}
+
+body.theme-green {
+    --accent: #27ae60;
+    --accent2: #2ecc71;
+    --accent3: #a3e9b1;
+    --shadow: 0 2px 24px #27ae6022;
+    --shadow-hover: 0 8px 32px #27ae6055;
+}
+
+body.theme-orange {
+    --accent: #ff9800;
+    --accent2: #ffc107;
+    --accent3: #ffe0a3;
+    --shadow: 0 2px 24px #ff980022;
+    --shadow-hover: 0 8px 32px #ff980055;
+}
+
+body.theme-red {
+    --accent: #ff2d2d;
+    --accent2: #ff6f6f;
+    --accent3: #ffb3b3;
+    --shadow: 0 2px 24px #ff2d2d22;
+    --shadow-hover: 0 8px 32px #ff2d2d55;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+    width: 220px;
+    background: var(--sidebar-bg);
+    color: #fff;
+    min-height: 100vh;
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 2rem 1rem 1rem 1rem;
+    box-shadow: 2px 0 12px #0001;
+    z-index: 10;
+    transition: background var(--transition);
+}
+.sidebar .logo {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 2rem;
+    letter-spacing: 1px;
+    transition: color var(--transition);
+    filter: drop-shadow(0 2px 8px var(--accent2));
+}
+.sidebar nav a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: #fff;
+    text-decoration: none;
+    padding: 0.7rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+    transition: all var(--transition);
+    font-weight: 500;
+    position: relative;
+    overflow: hidden;
+}
+.sidebar nav a .fa {
+    transition: transform 0.25s cubic-bezier(.68,-0.55,.27,1.55);
+}
+.sidebar nav a.active, .sidebar nav a:hover {
+    background: linear-gradient(90deg, var(--accent2) 0%, var(--accent) 100%);
+    color: #fff;
+    transform: scale(1.07);
+    box-shadow: 0 4px 16px var(--accent2)33;
+}
+.sidebar nav a.active .fa, .sidebar nav a:hover .fa {
+    transform: scale(1.25) rotate(-8deg);
+    filter: drop-shadow(0 2px 8px var(--accent));
+}
+
+/* ===== MAIN CONTENT ===== */
+.main-content {
+    margin-left: 240px;
+    padding: 2.5rem 2rem;
+    transition: all var(--transition);
+}
+
+/* ===== TOPBAR ===== */
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1.2rem;
+    margin-bottom: 2rem;
+    animation: fadeInDown 1s;
+    position: relative;
+}
+.profile-pic {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--accent);
+    box-shadow: 0 2px 8px var(--accent2)33;
+    background: #fff;
+    transition: border var(--transition);
+}
+.profile-name {
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 1.08rem;
+    letter-spacing: 0.5px;
+    transition: color var(--transition);
+}
+.logout-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #fff;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%);
+    border: none;
+    border-radius: 8px;
+    padding: 0.6rem 1.1rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+    box-shadow: 0 2px 8px var(--accent2)22;
+}
+.logout-btn:hover {
+    background: linear-gradient(90deg, var(--accent2) 0%, var(--accent) 100%);
+    transform: scale(1.04);
+}
+
+/* ===== PALETTE DE COULEURS SIMPLE ===== */
+.theme-palette-btn {
+    font-size: 1.7rem;
+    cursor: pointer;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--accent);
+    transition: color 0.2s, transform 0.2s;
+    position: relative;
+}
+
+.theme-palette-btn:hover {
+    color: var(--accent2);
+    transform: scale(1.15);
+}
+
+.theme-palette-bar {
+    display: none;
+    position: absolute;
+    top: 48px;
+    right: 0;
+    background: var(--card-bg);
+    border-radius: 16px;
+    box-shadow: 0 2px 16px #0002;
+    padding: 0.7rem 1rem;
+    z-index: 100;
+    flex-direction: row;
+    gap: 0.7rem;
+    animation: fadeInUp 0.4s;
+    backdrop-filter: var(--glass-blur);
+}
+
+.theme-palette-bar.active {
+    display: flex;
+}
+
+.theme-dot {
+    font-size: 1.7rem;
+    cursor: pointer;
+    transition: transform 0.2s;
+    filter: drop-shadow(0 2px 8px #0002);
+}
+
+.theme-dot.selected, .theme-dot:hover {
+    transform: scale(1.25);
+    filter: drop-shadow(0 2px 8px var(--accent));
+}
+
+/* ===== DASHBOARD HEADER ===== */
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    animation: fadeInDown 1s;
+}
+.dashboard-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-main);
+    letter-spacing: 1px;
+    position: relative;
+    padding-bottom: 0.5rem;
+}
+.dashboard-header h1::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+}
+.dashboard-header .search-bar {
+    background: var(--card-bg);
+    border-radius: 50px;
+    padding: 0.5rem 1rem 0.5rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    box-shadow: var(--shadow);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--accent2)33;
+    min-width: 280px;
+}
+.dashboard-header .search-bar i {
+    color: var(--accent);
+    font-size: 1rem;
+}
+.dashboard-header .search-bar input {
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 0.95rem;
+    color: var(--text-main);
+    width: 100%;
+}
+.dashboard-header .search-bar input::placeholder {
+    color: var(--text-light);
+}
+
+/* ===== STATS CARDS ===== */
+.stats-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.8rem;
+    margin-bottom: 2.5rem;
+}
+.stats-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 1.8rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--accent2)33;
+    transition: all var(--transition);
+    animation: cardPop 0.9s cubic-bezier(.68,-0.55,.27,1.55);
+    animation-fill-mode: both;
+}
+.stats-card:nth-child(1) { animation-delay: 0.1s; }
+.stats-card:nth-child(2) { animation-delay: 0.25s; }
+.stats-card:nth-child(3) { animation-delay: 0.4s; }
+.stats-card:nth-child(4) { animation-delay: 0.55s; }
+.stats-card::before {
+    content: '';
+    position: absolute;
+    top: -30%;
+    right: -30%;
+    width: 150px;
+    height: 150px;
+    background: linear-gradient(135deg, var(--accent)11, transparent 70%);
+    border-radius: 50%;
+    transition: all var(--transition);
+    pointer-events: none;
+}
+.stats-card:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: var(--shadow-hover);
+    border-color: var(--accent);
+}
+.stats-card:hover::before {
+    transform: scale(1.2) rotate(10deg);
+    background: linear-gradient(135deg, var(--accent)22, transparent 70%);
+}
+.stats-card .card-icon {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    font-size: 2rem;
+    color: var(--accent);
+    opacity: 0.3;
+    transition: all var(--transition);
+}
+.stats-card:hover .card-icon {
+    transform: scale(1.2) rotate(5deg);
+    opacity: 0.5;
+    color: var(--accent2);
+}
+.stats-card .label {
+    color: var(--text-light);
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+.stats-card .value {
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+    transition: all var(--transition);
+}
+.stats-card:hover .value {
+    color: var(--accent2);
+}
+.stats-card .trend {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.9rem;
+    color: var(--text-light);
+}
+.stats-card .trend.positive {
+    color: var(--success);
+}
+.stats-card .trend.negative {
+    color: var(--danger);
+}
+.stats-card .trend i {
+    font-size: 0.9rem;
+}
+
+/* ===== WIDGETS ===== */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+.widget {
+    background: var(--card-bg);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 1.8rem;
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--accent2)33;
+    transition: all var(--transition);
+    animation: fadeInUp 1.2s;
+    animation-fill-mode: both;
+}
+.widget:nth-child(1) { animation-delay: 0.6s; }
+.widget:nth-child(2) { animation-delay: 0.7s; }
+.widget:nth-child(3) { animation-delay: 0.8s; }
+.widget:nth-child(4) { animation-delay: 0.9s; }
+.widget:hover {
+    box-shadow: var(--shadow-hover);
+    border-color: var(--accent);
+    transform: translateY(-3px);
+}
+.widget h3 {
+    margin-top: 0;
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 1.2rem;
+    letter-spacing: 0.5px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 2px solid var(--accent2)33;
+}
+.widget h3 i {
+    font-size: 1.3rem;
+    color: var(--accent);
+}
+
+/* ===== CHART CONTAINER ===== */
+.chart-container {
+    position: relative;
+    height: 250px;
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+/* ===== TABLE ===== */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0.5rem;
+}
+.table th {
+    padding: 1rem 0.8rem 0.8rem 0.8rem;
+    color: var(--text-light);
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--accent2)33;
+}
+.table td {
+    padding: 0.9rem 0.8rem;
+    border-bottom: 1px solid var(--accent2)22;
+    color: var(--text-main);
+}
+.table tr {
+    transition: all var(--transition);
+}
+.table tr:hover td {
+    background: var(--accent)11;
+}
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+.status-badge.paid {
+    background: var(--success-bg);
+    color: var(--success);
+}
+.status-badge.pending {
+    background: var(--warning-bg);
+    color: var(--warning);
+}
+.status-badge.alert {
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+/* ===== ACTIVITY LIST ===== */
+.activity-list {
+    list-style: none;
+}
+.activity-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--accent2)22;
+    transition: all var(--transition);
+}
+.activity-item:hover {
+    transform: translateX(5px);
+    background: var(--accent2)11;
+    padding-left: 1rem;
+    border-radius: 8px;
+}
+.activity-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent2)22, var(--accent)22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+}
+.activity-content {
+    flex: 1;
+}
+.activity-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 0.2rem;
+    color: var(--text-main);
+}
+.activity-time {
+    font-size: 0.8rem;
+    color: var(--text-light);
+}
+
+/* ===== MAINTENANCE CARDS ===== */
+.maintenance-card {
+    background: linear-gradient(135deg, var(--accent)11, var(--accent2)11);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    border: 1px solid var(--accent2)33;
+    transition: all var(--transition);
+}
+.maintenance-card:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: var(--shadow);
+    border-color: var(--accent);
+}
+.maintenance-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+}
+.maintenance-info {
+    flex: 1;
+}
+.maintenance-info h4 {
+    font-size: 1.1rem;
+    margin-bottom: 0.2rem;
+    color: var(--text-main);
+}
+.maintenance-info p {
+    color: var(--text-light);
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+}
+.progress-bar {
+    height: 6px;
+    background: var(--accent2)33;
+    border-radius: 3px;
+    overflow: hidden;
+    width: 100%;
+}
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    transition: width 0.8s ease;
+}
+
+/* ===== ALERT ITEMS ===== */
+.alert-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--danger-bg);
+    border-left: 4px solid var(--danger);
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    transition: all var(--transition);
+}
+.alert-item:hover {
+    transform: translateX(5px);
+    box-shadow: var(--shadow);
+}
+.alert-item.warning {
+    background: var(--warning-bg);
+    border-left-color: var(--warning);
+}
+.alert-item i {
+    font-size: 1.3rem;
+    color: var(--danger);
+}
+.alert-item.warning i {
+    color: var(--warning);
+}
+.alert-content {
+    flex: 1;
+}
+.alert-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 0.2rem;
+    color: var(--text-main);
+}
+.alert-time {
+    font-size: 0.8rem;
+    color: var(--text-light);
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes cardPop {
+    0% { opacity: 0; transform: scale(0.8) translateY(40px);}
+    80% { opacity: 1; transform: scale(1.05) translateY(-8px);}
+    100% { opacity: 1; transform: scale(1) translateY(0);}
+}
+@keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-30px);}
+    to { opacity: 1; transform: translateY(0);}
+}
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px);}
+    to { opacity: 1; transform: translateY(0);}
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1200px) {
+    .stats-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 900px) {
+    .main-content { margin-left: 0; padding: 1rem; }
+    .sidebar { display: none; }
+    .stats-cards { grid-template-columns: 1fr; }
+    .dashboard-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    .dashboard-header .search-bar { width: 100%; }
+    .topbar { justify-content: center; flex-wrap: wrap; }
+}
+</style>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="logo">Flotte Auto</div>
+    <nav>
+        <div class="nav-section">
+            <span class="nav-title">Principal</span>
+            <a href="{% url 'dashboard' %}" class="active"><i class="fa fa-chart-line"></i> Tableau de bord</a>
+            <a href="{% url 'parc_vehicules' %}"><i class="fa fa-car"></i> Parc véhicules</a>
+        </div>
+        <div class="nav-section">
+            <span class="nav-title">Gestion</span>
+            <a href="{% url 'reparations' %}"><i class="fa fa-wrench"></i> Réparations</a>
+            <a href="{% url 'maintenance' %}"><i class="fa fa-tools"></i> Maintenance</a>
+            <a href="{% url 'carburant' %}"><i class="fa fa-gas-pump"></i> Carburant</a>
+            <a href="{% url 'conducteurs' %}"><i class="fa fa-user-tie"></i> Conducteurs</a>
+            <a href="{% url 'documents' %}"><i class="fa fa-file-alt"></i> Documents</a>
+            <a href="{% url 'contraventions' %}"><i class="fa fa-ticket-alt"></i> Contraventions</a>
+        </div>
+        <div class="nav-section">
+            <span class="nav-title">Administration</span>
+            <a href="{% url 'imports' %}"><i class="fa fa-exchange-alt"></i> Imports</a>
+            <a href="{% url 'ventes' %}"><i class="fa fa-shopping-cart"></i> Ventes</a>
+            <a href="{% url 'locations' %}"><i class="fa fa-key"></i> Locations</a>
+            <a href="{% url 'chiffre_affaires' %}"><i class="fa fa-file-invoice-dollar"></i> Chiffre d'affaires</a>
+        </div>
+        <div class="nav-section">
+            <span class="nav-title">Système</span>
+            <a href="{% url 'parametrage' %}"><i class="fa fa-cogs"></i> Paramétrage</a>
+        </div>
+        <div class="nav-section">
+            <a href="{% url 'ajouter_vehicule' %}" class="nav-add"><i class="fa fa-plus-circle"></i> Ajouter un véhicule</a>
+        </div>
+    </nav>
+</div>
+
+<div class="main-content">
+    <!-- Topbar avec palette de couleurs simple -->
+    <div class="topbar" style="position:relative;">
+        <span class="profile-name">{{ user.get_full_name|default:user.username }}</span>
+        <img class="profile-pic" src="{% if user.profile.avatar %}{{ user.profile.avatar.url }}{% else %}{% static 'images/default_avatar.png' %}{% endif %}" alt="Profil">
+        <form method="post" action="{% url 'logout' %}" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn"><i class="fa fa-sign-out-alt"></i> Déconnexion</button>
+        </form>
+        <button class="theme-palette-btn" id="themePaletteBtn" title="Changer de thème">🎨</button>
+        <div class="theme-palette-bar" id="themePaletteBar">
+            <span class="theme-dot" data-theme="default" title="Rose">🌸</span>
+            <span class="theme-dot" data-theme="dark" title="Sombre">🌑</span>
+            <span class="theme-dot" data-theme="blue" title="Bleu">🔵</span>
+            <span class="theme-dot" data-theme="green" title="Vert">🟢</span>
+            <span class="theme-dot" data-theme="orange" title="Orange">🟠</span>
+            <span class="theme-dot" data-theme="red" title="Rouge">🔴</span>
+        </div>
+    </div>
+
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <h1>Dashboard</h1>
+        <div class="search-bar">
+            <i class="fa fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Rechercher...">
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-cards">
+        <div class="stats-card">
+            <i class="card-icon fa fa-car"></i>
+            <span class="label">Véhicules</span>
+            <span class="value" id="vehicules-value">{{ stats.vehicules_actifs }}</span>
+            <span class="trend {% if stats.vehicules_trend >= 0 %}positive{% else %}negative{% endif %}" id="vehicules-trend">
+                <i class="fa {% if stats.vehicules_trend >= 0 %}fa-arrow-up{% else %}fa-arrow-down{% endif %}"></i>
+                <span id="vehicules-trend-text">{{ stats.vehicules_trend }} cette semaine</span>
+            </span>
+        </div>
+        <div class="stats-card">
+            <i class="card-icon fa fa-users"></i>
+            <span class="label">Conducteurs</span>
+            <span class="value" id="utilisateurs-value">{{ stats.conducteurs_actifs }}</span>
+            <span class="trend {% if stats.conducteurs_trend >= 0 %}positive{% else %}negative{% endif %}" id="utilisateurs-trend">
+                <i class="fa {% if stats.conducteurs_trend >= 0 %}fa-arrow-up{% else %}fa-arrow-down{% endif %}"></i>
+                <span id="utilisateurs-trend-text">{{ stats.conducteurs_trend }} nouveaux</span>
+            </span>
+        </div>
+        <div class="stats-card">
+            <i class="card-icon fa fa-euro-sign"></i>
+            <span class="label">Dépenses</span>
+            <span class="value" id="depenses-value">{{ stats.depenses_mensuelles }} €</span>
+            <span class="trend {% if stats.depenses_trend <= 0 %}positive{% else %}negative{% endif %}" id="depenses-trend">
+                <i class="fa {% if stats.depenses_trend <= 0 %}fa-arrow-down{% else %}fa-arrow-up{% endif %}"></i>
+                <span id="depenses-trend-text">{{ stats.depenses_trend }}% vs mois dernier</span>
+            </span>
+        </div>
+        <div class="stats-card">
+            <i class="card-icon fa fa-exclamation-triangle"></i>
+            <span class="label">Alertes</span>
+            <span class="value" id="alertes-value">{{ stats.alertes_critiques }}</span>
+            <span class="trend negative" id="alertes-trend">
+                <i class="fa fa-exclamation-circle"></i>
+                <span id="alertes-trend-text">{{ stats.alertes_urgentes }} urgentes</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- Graphiques -->
+    <div class="dashboard-grid">
+        <div class="widget">
+            <h3><i class="fa fa-chart-pie"></i> Répartition carburant</h3>
+            <div class="chart-container">
+                <canvas id="fuelChart"></canvas>
+            </div>
+        </div>
+        <div class="widget">
+            <h3><i class="fa fa-chart-line"></i> Évolution dépenses</h3>
+            <div class="chart-container">
+                <canvas id="expensesChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dernières dépenses -->
+    <div class="dashboard-grid">
+        <div class="widget widget-table">
+            <h3><i class="fa fa-receipt"></i> Dernières dépenses</h3>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Montant</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for depense in dernieres_depenses %}
+                    <tr>
+                        <td>{{ depense.date|date:"d/m/Y" }}</td>
+                        <td>{{ depense.description }}</td>
+                        <td><strong>{{ depense.montant }} €</strong></td>
+                        <td>
+                            {% if depense.statut == 'paye' %}
+                                <span class="status-badge paid"><i class="fa fa-check-circle"></i> Payé</span>
+                            {% elif depense.statut == 'en_attente' %}
+                                <span class="status-badge pending"><i class="fa fa-clock"></i> En attente</span>
+                            {% else %}
+                                <span class="status-badge">{{ depense.statut }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align:center; color:var(--text-light);">Aucune dépense récente</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Activité récente -->
+        <div class="widget">
+            <h3><i class="fa fa-history"></i> Activité récente</h3>
+            <div class="activity-list">
+                {% for activite in activites_recentes %}
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fa fa-{{ activite.icone|default:'bell' }}"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">{{ activite.description }}</div>
+                        <div class="activity-time">{{ activite.date|timesince }}</div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="activity-item">
+                    <div class="activity-icon"><i class="fa fa-info-circle"></i></div>
+                    <div class="activity-content">
+                        <div class="activity-title">Aucune activité récente</div>
+                        <div class="activity-time">Système opérationnel</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Prochaines maintenances et alertes -->
+    <div class="dashboard-grid">
+        <div class="widget">
+            <h3><i class="fa fa-tools"></i> Prochaines maintenances</h3>
+            {% for maintenance in maintenances_a_venir %}
+            <div class="maintenance-card">
+                <div class="maintenance-icon">
+                    <i class="fa fa-{{ maintenance.icone|default:'car' }}"></i>
+                </div>
+                <div class="maintenance-info">
+                    <h4>{{ maintenance.vehicule.nom }} - {{ maintenance.vehicule.immatriculation }}</h4>
+                    <p>{{ maintenance.type }}</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ maintenance.progression }}%"></div>
+                    </div>
+                    <small style="color: var(--text-light);">Dans {{ maintenance.jours_restants }} jours</small>
+                </div>
+            </div>
+            {% empty %}
+            <div style="text-align:center; padding:2rem; color:var(--text-light);">
+                <i class="fa fa-check-circle" style="font-size:3rem; color:var(--success); margin-bottom:1rem;"></i>
+                <p>Aucune maintenance prévue</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="widget">
+            <h3><i class="fa fa-exclamation-triangle"></i> Alertes critiques</h3>
+            {% for alerte in alertes %}
+            <div class="alert-item {% if alerte.niveau == 'warning' %}warning{% endif %}">
+                <i class="fa fa-{{ alerte.icone|default:'exclamation-circle' }}"></i>
+                <div class="alert-content">
+                    <div class="alert-title">{{ alerte.titre }}</div>
+                    <div class="alert-time">{{ alerte.description }}</div>
+                </div>
+            </div>
+            {% empty %}
+            <div style="text-align:center; padding:2rem; color:var(--text-light);">
+                <i class="fa fa-check-circle" style="font-size:3rem; color:var(--success); margin-bottom:1rem;"></i>
+                <p>Aucune alerte critique</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const themePaletteBtn = document.getElementById('themePaletteBtn');
+    const themePaletteBar = document.getElementById('themePaletteBar');
+    const body = document.body;
+
+    function setTheme(theme) {
+        body.className = '';
+        if(theme !== 'default') body.classList.add('theme-' + theme);
+        localStorage.setItem('dashboard-theme', theme);
+        document.querySelectorAll('.theme-dot').forEach(dot => {
+            dot.classList.toggle('selected', dot.dataset.theme === theme);
+        });
+    }
+
+    // Charger le thème sauvegardé
+    setTheme(localStorage.getItem('dashboard-theme') || 'default');
+
+    themePaletteBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        themePaletteBar.classList.toggle('active');
+    });
+    themePaletteBar.addEventListener('click', function(e) {
+        if(e.target.classList.contains('theme-dot')) {
+            setTheme(e.target.dataset.theme);
+            themePaletteBar.classList.remove('active');
+        }
+    });
+    document.addEventListener('click', function(e) {
+        if (!themePaletteBar.contains(e.target) && e.target !== themePaletteBtn) {
+            themePaletteBar.classList.remove('active');
+        }
+    });
+});
+</script>
+{% endblock %}
